@@ -202,6 +202,9 @@ app.put("/updateReport",async(req,res)=>{
             return res.status(400).send({message:"Class number must be less than 10 chars"});
         }
         const report=await ReportModel.findOne({_id:_id});
+        if(report.status === "Resolved"){
+            return res.status(400).send({message:"Resolved report cannot be altered"});
+         }
         if(report.status!="Received"){
             return res.status(400).send({message:"You can edit a report only while its status is Received"});
         }
@@ -228,6 +231,9 @@ app.delete("/deleteReport",async(req,res)=>{
         const {_id,email}=req.body;
         const user=await UserModel.findOne({email:email});
         const report=await ReportModel.findOne({_id:_id});
+        if(report.status === "Resolved"){
+            return res.status(400).send({message:"Resolved report cannot be deleted"});
+         }
         if(user.role!="admin" && report.status!="Received"){
             return res.status(400).send({message:"You can delete a report only while its status is Received"});
         }
